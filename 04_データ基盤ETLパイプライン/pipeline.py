@@ -27,7 +27,14 @@ import os
 import sqlite3
 from datetime import datetime
 
+import matplotlib
 import pandas as pd
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+matplotlib.rcParams["font.family"] = ["Yu Gothic", "MS Gothic", "sans-serif"]
+matplotlib.rcParams["axes.unicode_minus"] = False
 
 # --- ログ設定 -----------------------------------------------------------
 BASE_DIR = os.path.dirname(__file__)
@@ -164,6 +171,27 @@ def save_quality_report(fact_orders: pd.DataFrame, stats: dict) -> str:
     return out_path
 
 
+def save_chart(fact_orders: pd.DataFrame) -> str:
+    """店舗別の注文件数・売上合計の棒グラフを保存する。"""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    by_store = fact_orders.groupby("store").agg(件数=("order_id", "count"), 売上合計=("amount", "sum"))
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    by_store["件数"].plot(kind="bar", ax=axes[0], color="#4C78A8")
+    axes[0].set_title("店舗別 統合後の注文件数")
+    axes[0].set_xlabel("")
+
+    by_store["売上合計"].plot(kind="bar", ax=axes[1], color="#F58518")
+    axes[1].set_title("店舗別 売上合計")
+    axes[1].set_xlabel("")
+
+    fig.tight_layout()
+    out_path = os.path.join(OUTPUT_DIR, "店舗別集計.png")
+    fig.savefig(out_path, dpi=120)
+    plt.close(fig)
+    return out_path
+
+
 def main() -> None:
     logger.info("ETLパイプライン開始")
 
@@ -186,9 +214,11 @@ def main() -> None:
         "顧客ID不明件数": int((fact_orders["customer_id"] == "UNKNOWN").sum()),
     }
     report_path = save_quality_report(fact_orders, stats)
+    chart_path = save_chart(fact_orders)
 
     logger.info(f"データ品質サマリー: {stats}")
     logger.info(f"レポート出力: {report_path}")
+    logger.info(f"グラフ出力: {chart_path}")
     logger.info("ETLパイプライン完了")
 
 

@@ -55,7 +55,8 @@ data/
 logs/
 └── run_YYYYMMDD_HHMMSS.log   # 実行ごとの処理ログ（検知した品質課題を含む）
 output/
-└── dq_report.xlsx         # データ品質サマリー / 店舗別集計 / 統合後データ
+├── dq_report.xlsx         # データ品質サマリー / 店舗別集計 / 統合後データ
+└── 店舗別集計.png          # 店舗別の注文件数・売上合計グラフ
 ```
 
 ## 実案件への展開
@@ -68,7 +69,7 @@ output/
 
 ## 使用技術
 
-Python / pandas / sqlite3 / openpyxl / logging
+Python / pandas / sqlite3 / openpyxl / matplotlib / logging
 
 ---
 
